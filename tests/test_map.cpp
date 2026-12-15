@@ -147,3 +147,27 @@ TEMPLATE_TEST_CASE("Map", "[map]", (HashMap<int, std::string>), (TreeMap<int, st
     REQUIRE(oss.str() == "Map(1: one, 2: two, 3: three)");
     oss.str("");
 }
+
+TEST_CASE("Map equality across implementations", "[map]")
+{
+    HashMap<int, std::string> hash = {{9, "nine"}, {1, "one"}, {17, "seventeen"}, {25, "twenty-five"}, {33, "thirty-three"}};
+    TreeMap<int, std::string> tree = {{1, "one"}, {9, "nine"}, {17, "seventeen"}, {25, "twenty-five"}, {33, "thirty-three"}};
+
+    REQUIRE(hash == tree);
+    REQUIRE(tree == hash);
+
+    const Map<int, std::string>& hash_base = hash;
+    const Map<int, std::string>& tree_base = tree;
+    REQUIRE(hash_base == tree_base);
+
+    const detail::ConstIterable<detail::MapEntry<int, std::string>>& hash_iterable = hash;
+    const detail::ConstIterable<detail::MapEntry<int, std::string>>& tree_iterable = tree;
+    REQUIRE(hash_iterable == tree_iterable);
+
+    TreeMap<int, std::string> different_value = {{1, "one"}, {9, "nine"}, {17, "seventeen"}, {25, "twenty-five"}, {33, "THIRTY-THREE"}};
+    REQUIRE(hash != different_value);
+    REQUIRE(tree != different_value);
+
+    TreeMap<int, std::string> different_key = {{1, "one"}, {9, "nine"}, {17, "seventeen"}, {25, "twenty-five"}, {34, "thirty-four"}};
+    REQUIRE(hash != different_key);
+}

@@ -56,6 +56,26 @@ public:
     virtual bool remove(const T& element) = 0;
 
     /// @}
+
+protected:
+    // Equality hook for operator==. Sets compare by membership, not by iteration order.
+    bool equals(const detail::ConstIterable<T>& that) const override
+    {
+        const Set* other = dynamic_cast<const Set*>(&that);
+        if (other == nullptr || this->size() != that.size())
+        {
+            return false;
+        }
+
+        for (auto it = this->begin(); it != this->end(); ++it)
+        {
+            if (!other->contains(*it))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 };
 
 } // namespace hellods

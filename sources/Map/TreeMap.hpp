@@ -61,33 +61,6 @@ public:
     TreeMap& operator=(TreeMap&&) = default;
     /// @}
 
-    /// @name Comparison
-    /// @{
-
-    /// Check whether two maps are equal.
-    bool operator==(const TreeMap& that) const
-    {
-        if (tree_.size() != that.tree_.size())
-        {
-            return false;
-        }
-
-        auto it = tree_.begin();
-        auto that_it = that.tree_.begin();
-        while (it != tree_.end())
-        {
-            if (it->key() != that_it->key() || it->value() != that_it->value())
-            {
-                return false;
-            }
-            ++it;
-            ++that_it;
-        }
-
-        return true;
-    }
-    /// @}
-
     /// @name Access
     /// @{
 

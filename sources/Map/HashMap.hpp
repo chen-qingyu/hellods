@@ -280,30 +280,6 @@ public:
     }
     /// @}
 
-    /// @name Comparison
-    /// @{
-
-    /// Check whether two maps are equal.
-    bool operator==(const HashMap& that) const
-    {
-        if (size_ != that.size_)
-        {
-            return false;
-        }
-
-        for (const auto& entry : *this)
-        {
-            auto it = that.find(entry.key());
-            if (it == that.end() || entry.value() != it->value())
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-    /// @}
-
     /// @name Access
     /// @{
 

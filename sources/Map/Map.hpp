@@ -71,6 +71,34 @@ public:
     virtual bool remove(const K& key) = 0;
 
     /// @}
+
+protected:
+    // Equality hook for operator==. Maps compare key-value pairs, not iteration order.
+    bool equals(const detail::ConstIterable<Entry>& that) const override
+    {
+        const Map* other = dynamic_cast<const Map*>(&that);
+        if (other == nullptr || this->size() != that.size())
+        {
+            return false;
+        }
+
+        if constexpr (std::equality_comparable<V>)
+        {
+            for (auto it = this->begin(); it != this->end(); ++it)
+            {
+                auto found = other->find(it->key());
+                if (found == that.end() || found->value() != it->value())
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        else
+        {
+            throw std::runtime_error("Error: Map comparison requires EqualityComparable values.");
+        }
+    }
 };
 
 } // namespace hellods

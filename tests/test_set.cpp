@@ -123,6 +123,33 @@ TEMPLATE_TEST_CASE("Set", "[set]", HashSet<int>, TreeSet<int>, SkipListSet<int>)
     oss.str("");
 }
 
+TEST_CASE("Set equality across implementations", "[set]")
+{
+    HashSet<int> hash = {9, 1, 17, 25, 33};
+    TreeSet<int> tree = {1, 9, 17, 25, 33};
+    SkipListSet<int> skip = {33, 17, 9, 25, 1};
+
+    REQUIRE(hash == tree);
+    REQUIRE(tree == hash);
+    REQUIRE(hash == skip);
+    REQUIRE(skip == hash);
+    REQUIRE(tree == skip);
+    REQUIRE(skip == tree);
+
+    const Set<int>& hash_base = hash;
+    const Set<int>& tree_base = tree;
+    REQUIRE(hash_base == tree_base);
+
+    const detail::ConstIterable<int>& hash_iterable = hash;
+    const detail::ConstIterable<int>& tree_iterable = tree;
+    REQUIRE(hash_iterable == tree_iterable);
+
+    TreeSet<int> different = {1, 9, 17, 25, 34};
+    REQUIRE(hash != different);
+    REQUIRE(tree != different);
+    REQUIRE(skip != different);
+}
+
 TEST_CASE("SkipListSet ordering", "[set]")
 {
     SkipListSet<int> set = {3, 1, 4, 1, 5, 9, 2, 6, 5, 3};

@@ -94,29 +94,6 @@ public:
     HashSet& operator=(HashSet&&) = default;
     /// @}
 
-    /// @name Comparison
-    /// @{
-
-    /// Check whether two sets are equal.
-    bool operator==(const HashSet& that) const
-    {
-        if (map_.size() != that.map_.size())
-        {
-            return false;
-        }
-
-        for (const auto& item : that)
-        {
-            if (!this->contains(item))
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-    /// @}
-
     /// @name Iterator
     /// @{
 
