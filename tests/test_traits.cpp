@@ -24,6 +24,10 @@
 
 using namespace hellods::detail;
 
+static_assert(!std::is_copy_assignable_v<MapEntry<int, int>>);
+static_assert(!std::is_move_assignable_v<MapEntry<int, int>>);
+static_assert(std::is_copy_constructible_v<MapEntry<int, int>>);
+
 template <typename T>
 constexpr bool kFullFeaturedContainer =
     std::is_copy_constructible_v<T> &&
@@ -68,6 +72,7 @@ static_assert(std::bidirectional_iterator<decltype(std::declval<SkipListSet<int>
 static_assert(std::bidirectional_iterator<decltype(std::declval<TreeSet<int>&>().begin())>);
 static_assert(std::bidirectional_iterator<decltype(std::declval<HashMap<int, int>&>().begin())>);
 static_assert(std::bidirectional_iterator<decltype(std::declval<TreeMap<int, int>&>().begin())>);
+static_assert(std::is_const_v<std::remove_reference_t<decltype(std::declval<HashMap<int, int>&>().begin()->key())>>);
 static_assert(!std::is_const_v<std::remove_reference_t<decltype(std::declval<HashMap<int, int>&>().begin()->value())>>);
 static_assert(std::is_const_v<std::remove_reference_t<decltype(std::declval<const HashMap<int, int>&>().begin()->value())>>);
 

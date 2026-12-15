@@ -375,7 +375,8 @@ public:
             return false;
         }
 
-        data_[pos] = {{key, value}, OCCUPIED};
+        data_[pos].first = detail::MapEntry<K, V>(key, value);
+        data_[pos].second = OCCUPIED;
 
         size_++;
 

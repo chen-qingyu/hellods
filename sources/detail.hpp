@@ -23,6 +23,20 @@
 #include <string>     // std::string
 #include <utility>    // std::initializer_list std::move
 
+namespace hellods
+{
+
+template <typename K, typename V, typename Hash, typename Eq>
+class HashMap;
+
+template <typename T>
+class BinarySearchTree;
+
+template <typename T>
+class AVLTree;
+
+} // namespace hellods
+
 namespace hellods::detail
 {
 
@@ -60,12 +74,29 @@ inline void check_full(int size, int capacity)
 
 // Internal key-value entry shared by HashMap, TreeMap, etc.
 template <typename K, typename V>
-struct MapEntry
+class MapEntry
 {
     K key_;
     std::optional<V> value_;
 
+    // Assignment is private so replacing an entry through an iterator cannot change its key.
+    MapEntry& operator=(const MapEntry&) = default;
+    MapEntry& operator=(MapEntry&&) = default;
+
+    // Containers that rewire nodes internally may assign whole entries.
+    template <typename, typename, typename, typename>
+    friend class ::hellods::HashMap;
+
+    template <typename>
+    friend class ::hellods::BinarySearchTree;
+
+    template <typename>
+    friend class ::hellods::AVLTree;
+
+public:
     MapEntry() = default;
+    MapEntry(const MapEntry&) = default;
+    MapEntry(MapEntry&&) = default;
 
     MapEntry(const K& key, const V& value)
         : key_(key)
