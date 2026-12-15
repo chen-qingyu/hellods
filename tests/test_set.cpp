@@ -1,9 +1,12 @@
 #include "tool.hpp"
 
+#include <random>
+
 #include "../sources/Set/HashSet.hpp"
+#include "../sources/Set/SkipListSet.hpp"
 #include "../sources/Set/TreeSet.hpp"
 
-TEMPLATE_TEST_CASE("Set", "[set]", HashSet<int>, TreeSet<int>)
+TEMPLATE_TEST_CASE("Set", "[set]", HashSet<int>, TreeSet<int>, SkipListSet<int>)
 {
     using Set = TestType;
 
@@ -118,4 +121,62 @@ TEMPLATE_TEST_CASE("Set", "[set]", HashSet<int>, TreeSet<int>)
     oss << Set({1, 2, 3});
     REQUIRE(oss.str() == "Set(1, 2, 3)");
     oss.str("");
+}
+
+TEST_CASE("SkipListSet ordering", "[set]")
+{
+    SkipListSet<int> set = {3, 1, 4, 1, 5, 9, 2, 6, 5, 3};
+    REQUIRE(set.size() == 7);
+
+    // The bottom level must be traversed in ascending order.
+    const int expected[] = {1, 2, 3, 4, 5, 6, 9};
+    int index = 0;
+    for (int element : set)
+    {
+        REQUIRE(element == expected[index]);
+        ++index;
+    }
+    REQUIRE(index == 7);
+
+    // Compare with std::set under a deterministic mix of inserts and removals.
+    std::mt19937 generator(20261215);
+    std::set<int> reference;
+    SkipListSet<int> random_set;
+    for (int round = 0; round < 2000; ++round)
+    {
+        int value = static_cast<int>(generator() % 500);
+        bool inserted = random_set.insert(value);
+        bool reference_inserted = reference.insert(value).second;
+        REQUIRE(inserted == reference_inserted);
+
+        if (round % 3 == 0)
+        {
+            int victim = static_cast<int>(generator() % 500);
+            bool removed = random_set.remove(victim);
+            bool reference_removed = reference.erase(victim) != 0;
+            REQUIRE(removed == reference_removed);
+        }
+    }
+
+    REQUIRE(random_set.size() == static_cast<int>(reference.size()));
+
+    auto reference_it = reference.begin();
+    for (int element : random_set)
+    {
+        REQUIRE(reference_it != reference.end());
+        REQUIRE(element == *reference_it);
+        ++reference_it;
+    }
+    REQUIRE(reference_it == reference.end());
+
+    auto it = random_set.end();
+    auto reference_rit = reference.rbegin();
+    while (it != random_set.begin())
+    {
+        --it;
+        REQUIRE(reference_rit != reference.rend());
+        REQUIRE(*it == *reference_rit);
+        ++reference_rit;
+    }
+    REQUIRE(reference_rit == reference.rend());
 }

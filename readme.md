@@ -44,7 +44,7 @@ graph TD
         Heap --> BinaryHeap & PairingHeap & SkewHeap
     end
     subgraph 集合["集合容器"]
-        Set --> HashSet & TreeSet
+        Set --> HashSet & TreeSet & SkipListSet
         Map --> HashMap & TreeMap
     end
     subgraph 划分["划分结构"]
@@ -76,6 +76,7 @@ graph TD
 | `ListGraph`        | 邻接表   | 稀疏图友好，适合遍历邻边        | -                        |
 | `HashSet`          | 散列表   | O(1) 查找，无重复元素           | -                        |
 | `TreeSet`          | 二叉树   | 元素有序，支持范围相关操作      | -                        |
+| `SkipListSet`      | 跳表     | 元素有序，期望 O(log N) 查找    | 随机层级，多层稀疏索引   |
 | `HashMap`          | 散列表   | O(1) 键查找与更新               | 正负交替二次探测缓解聚集 |
 | `TreeMap`          | 二叉树   | 键有序，支持有序映射操作        | -                        |
 | `UnionFind`        | 树形数组 | 路径压缩 + 按秩合并 O(α(N))     | 模板支持任意类型         |
@@ -136,6 +137,7 @@ graph TD
 | --------- | --------- | --------- | --------- |
 | `HashSet` | O(1) 平均 | O(1) 平均 | O(1) 平均 |
 | `TreeSet` | O(log N)  | O(log N)  | O(log N)  |
+| `SkipListSet` | O(log N) 期望 | O(log N) 期望 | O(log N) 期望 |
 
 **Map**
 

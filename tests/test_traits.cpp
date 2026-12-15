@@ -13,6 +13,7 @@
 #include "../sources/Queue/ArrayQueue.hpp"
 #include "../sources/Queue/LinkedQueue.hpp"
 #include "../sources/Set/HashSet.hpp"
+#include "../sources/Set/SkipListSet.hpp"
 #include "../sources/Set/TreeSet.hpp"
 #include "../sources/Stack/ArrayStack.hpp"
 #include "../sources/Stack/LinkedStack.hpp"
@@ -46,6 +47,7 @@ static_assert(kFullFeaturedContainer<ArrayStack<int>>);
 static_assert(kFullFeaturedContainer<LinkedStack<int>>);
 static_assert(kFullFeaturedContainer<HashMap<int, int>>);
 static_assert(kFullFeaturedContainer<HashSet<int>>);
+static_assert(kFullFeaturedContainer<SkipListSet<int>>);
 static_assert(kFullFeaturedContainer<BinaryHeap<int>>);
 static_assert(kFullFeaturedContainer<BinarySearchTree<int>>);
 static_assert(kFullFeaturedContainer<RedBlackTree<int>>);
@@ -62,6 +64,7 @@ static_assert(kConstBeginReference<ArrayDeque<int>>);
 static_assert(kConstBeginReference<HashMap<int, int>>);
 
 static_assert(std::bidirectional_iterator<decltype(std::declval<HashSet<int>&>().begin())>);
+static_assert(std::bidirectional_iterator<decltype(std::declval<SkipListSet<int>&>().begin())>);
 static_assert(std::bidirectional_iterator<decltype(std::declval<TreeSet<int>&>().begin())>);
 static_assert(std::bidirectional_iterator<decltype(std::declval<HashMap<int, int>&>().begin())>);
 static_assert(std::bidirectional_iterator<decltype(std::declval<TreeMap<int, int>&>().begin())>);
@@ -84,5 +87,6 @@ static_assert(requires(BinarySearchTree<EqLtType>& t, const EqLtType& e) { t.ins
 static_assert(requires(RedBlackTree<EqLtType>& t, const EqLtType& e) { t.insert(e); });
 static_assert(requires(AVLTree<EqLtType>& t, const EqLtType& e) { t.insert(e); });
 static_assert(requires(SplayTree<EqLtType>& t, const EqLtType& e) { t.insert(e); });
+static_assert(requires(SkipListSet<EqLtType>& s, const EqLtType& e) { s.insert(e); });
 static_assert(requires(TreeSet<EqLtType>& s, const EqLtType& e) { s.insert(e); });
 static_assert(requires(TreeMap<EqLtType, int>& m, const EqLtType& k, int v) { m.insert(k, v); });
