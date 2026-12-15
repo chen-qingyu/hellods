@@ -73,7 +73,15 @@ public:
     /// @}
 
 protected:
+    // Return whether lookup is expected O(1).
+    virtual bool has_fast_lookup() const
+    {
+        return false;
+    }
+
     // Equality hook for operator==. Maps compare key-value pairs, not iteration order.
+    // Hash-based maps override has_fast_lookup, so this probes the hash side
+    // to keep cross-implementation equality O(n) expected.
     bool equals(const detail::ConstIterable<Entry>& that) const override
     {
         const Map* other = dynamic_cast<const Map*>(&that);
@@ -84,12 +92,26 @@ protected:
 
         if constexpr (std::equality_comparable<V>)
         {
-            for (auto it = this->begin(); it != this->end(); ++it)
+            if (this->has_fast_lookup() && !other->has_fast_lookup())
             {
-                auto found = other->find(it->key());
-                if (found == that.end() || found->value() != it->value())
+                for (auto it = that.begin(); it != that.end(); ++it)
                 {
-                    return false;
+                    auto found = this->find(it->key());
+                    if (found == this->end() || found->value() != it->value())
+                    {
+                        return false;
+                    }
+                }
+            }
+            else
+            {
+                for (auto it = this->begin(); it != this->end(); ++it)
+                {
+                    auto found = other->find(it->key());
+                    if (found == that.end() || found->value() != it->value())
+                    {
+                        return false;
+                    }
                 }
             }
             return true;

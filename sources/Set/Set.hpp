@@ -58,7 +58,15 @@ public:
     /// @}
 
 protected:
+    // Return whether lookup is expected O(1).
+    virtual bool has_fast_lookup() const
+    {
+        return false;
+    }
+
     // Equality hook for operator==. Sets compare by membership, not by iteration order.
+    // Hash-based sets override has_fast_lookup, so this probes the hash side
+    // to keep cross-implementation equality O(n) expected.
     bool equals(const detail::ConstIterable<T>& that) const override
     {
         const Set* other = dynamic_cast<const Set*>(&that);
@@ -67,11 +75,24 @@ protected:
             return false;
         }
 
-        for (auto it = this->begin(); it != this->end(); ++it)
+        if (this->has_fast_lookup() && !other->has_fast_lookup())
         {
-            if (!other->contains(*it))
+            for (auto it = that.begin(); it != that.end(); ++it)
             {
-                return false;
+                if (!this->contains(*it))
+                {
+                    return false;
+                }
+            }
+        }
+        else
+        {
+            for (auto it = this->begin(); it != this->end(); ++it)
+            {
+                if (!other->contains(*it))
+                {
+                    return false;
+                }
             }
         }
         return true;

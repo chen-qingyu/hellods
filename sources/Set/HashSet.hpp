@@ -27,6 +27,12 @@ protected:
     // Internal map that stores actual data.
     HashMap<T, Dummy, Hash, Eq> map_;
 
+    // HashSet lookup is expected O(1).
+    bool has_fast_lookup() const override
+    {
+        return true;
+    }
+
 public:
     /// Set iterator class.
     ///

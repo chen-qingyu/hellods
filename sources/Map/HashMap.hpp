@@ -43,6 +43,12 @@ protected:
     // Pointer to the slots.
     Slot* data_;
 
+    // HashMap lookup is expected O(1).
+    bool has_fast_lookup() const override
+    {
+        return true;
+    }
+
 public:
     /// Map iterator class.
     ///
