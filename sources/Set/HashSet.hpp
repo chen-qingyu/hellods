@@ -130,6 +130,12 @@ public:
     {
         return typename Set<T>::Iterator(Iter(map_.find(item)));
     }
+
+    /// Check if the set contains the specified item.
+    bool contains(const T& item) const override
+    {
+        return map_.contains(item);
+    }
     /// @}
 
     /// @name Manipulation

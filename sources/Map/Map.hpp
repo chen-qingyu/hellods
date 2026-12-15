@@ -96,8 +96,17 @@ protected:
             {
                 for (auto it = that.begin(); it != that.end(); ++it)
                 {
-                    auto found = this->find(it->key());
-                    if (found == this->end() || found->value() != it->value())
+                    if (!this->contains(it->key()) || (*this)[it->key()] != it->value())
+                    {
+                        return false;
+                    }
+                }
+            }
+            else if (other->has_fast_lookup())
+            {
+                for (auto it = this->begin(); it != this->end(); ++it)
+                {
+                    if (!other->contains(it->key()) || (*other)[it->key()] != it->value())
                     {
                         return false;
                     }

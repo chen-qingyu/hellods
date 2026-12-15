@@ -364,6 +364,12 @@ public:
         int pos = probe_pos(key, false);
         return pos == -1 ? end() : typename Map<K, V>::ConstIterator(Iter<true>(data_ + pos, data_, data_ + capacity_));
     }
+
+    /// Check if the map contains the specified key.
+    bool contains(const K& key) const override
+    {
+        return probe_pos(key, false) != -1;
+    }
     /// @}
 
     /// @name Manipulation
