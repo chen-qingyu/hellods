@@ -83,7 +83,7 @@ graph TD
 
 ### 复杂度画像
 
-各容器的时间复杂度、摊还/期望/平均口径见 [docs/conceptual-basis.md](./docs/conceptual-basis.md) 第 6 节。
+各容器的时间复杂度、摊还/期望/平均口径见 [docs/conceptual-basis.md](./docs/conceptual-basis.md) 第 7 节。
 
 ## 2. 使用说明
 
