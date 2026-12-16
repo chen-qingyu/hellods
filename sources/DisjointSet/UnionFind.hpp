@@ -18,7 +18,7 @@ namespace hellods
 ///
 /// Supports arbitrary element types via internal element-to-index mapping.
 /// Elements are added dynamically with `add()`.
-/// All operations run in near-constant O(α(N)) amortized time.
+/// `find`, `unite`, and `is_connected` run in O(α(N)) amortized time.
 template <typename T>
 class UnionFind : public detail::Container
 {
@@ -27,8 +27,9 @@ protected:
     int size_ = 0;
 
     // Parent pointer: parent_[i] is the parent of element i.
-    // Roots point to themselves.
-    ArrayList<int> parent_;
+    // Roots point to themselves. Marked mutable so const queries can path-compress;
+    // compression only changes the internal representation, not the logical state.
+    mutable ArrayList<int> parent_;
 
     // Rank (tree height upper bound): rank_[i] is the rank of the root i.
     ArrayList<int> rank_;
@@ -60,22 +61,12 @@ protected:
         return it->value();
     }
 
-    // Non-const find: with path compression.
-    int find_by_index(int x)
-    {
-        while (parent_[x] != x)
-        {
-            parent_[x] = parent_[parent_[x]];
-            x = parent_[x];
-        }
-        return x;
-    }
-
-    // Const find: without path compression.
+    // Find by internal index with path halving.
     int find_by_index(int x) const
     {
         while (parent_[x] != x)
         {
+            parent_[x] = parent_[parent_[x]];
             x = parent_[x];
         }
         return x;
@@ -108,7 +99,9 @@ public:
     /// @name Comparison
     /// @{
 
-    /// Check whether two union-find sets are structurally equal.
+    /// Check whether two union-find sets contain the same elements in the same order
+    /// and return the same representative for each element.
+    /// The internal parent/rank layout is not compared.
     bool operator==(const UnionFind& that) const
     {
         if (size_ != that.size_)

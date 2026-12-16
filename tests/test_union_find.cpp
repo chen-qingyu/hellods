@@ -2,6 +2,27 @@
 
 #include "../sources/DisjointSet/UnionFind.hpp"
 
+namespace
+{
+
+class UnionFindProbe : public hellods::UnionFind<int>
+{
+public:
+    int depth(int element) const
+    {
+        int i = index(element);
+        int d = 0;
+        while (parent_[i] != i)
+        {
+            i = parent_[i];
+            ++d;
+        }
+        return d;
+    }
+};
+
+} // namespace
+
 TEST_CASE("UnionFind", "[union_find]")
 {
     using hellods::UnionFind;
@@ -102,4 +123,29 @@ TEST_CASE("UnionFind", "[union_find]")
     uf.clear();
     REQUIRE(uf.size() == 0);
     REQUIRE(uf.is_empty() == true);
+}
+
+TEST_CASE("UnionFind path compression", "[union_find]")
+{
+    UnionFindProbe uf;
+    for (int i = 0; i < 8; ++i)
+    {
+        uf.add(i);
+    }
+
+    uf.unite(0, 1);
+    uf.unite(2, 3);
+    uf.unite(4, 5);
+    uf.unite(6, 7);
+    uf.unite(0, 2);
+    uf.unite(4, 6);
+    uf.unite(0, 4);
+
+    REQUIRE(uf.depth(3) == 2);
+    REQUIRE(uf.find(3) == 0);
+    REQUIRE(uf.depth(3) == 1);
+
+    REQUIRE(uf.depth(7) == 3);
+    REQUIRE(uf.is_connected(7, 0));
+    REQUIRE(uf.depth(7) == 2);
 }
