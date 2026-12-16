@@ -81,93 +81,9 @@ graph TD
 | `TreeMap`          | 二叉树   | 键有序，支持有序映射操作        | -                        |
 | `UnionFind`        | 树形数组 | 路径压缩 + 按秩合并 O(α(N))     | 模板支持任意类型         |
 
-### 时间复杂度
+### 复杂度画像
 
-**List**
-
-|                    | `operator[]`     | `append`  | `insert` | `remove` |
-| ------------------ | ---------------- | --------- | -------- | -------- |
-| `ArrayList`        | O(1)             | O(1) 摊还 | O(N)     | O(N)     |
-| `LinkedList`       | O(N)<sup>†</sup> | O(1)      | O(N)     | O(N)     |
-| `SinglyLinkedList` | O(N)             | O(1)      | O(N)     | O(N)     |
-
-<sup>†</sup> 带最近访问缓存，时间局部性好时接近 O(1)<br>
-
-**Stack**
-
-|               | `push`    | `pop` | `top` |
-| ------------- | --------- | ----- | ----- |
-| `ArrayStack`  | O(1) 摊还 | O(1)  | O(1)  |
-| `LinkedStack` | O(1)      | O(1)  | O(1)  |
-
-**Queue**
-
-|               | `enqueue` | `dequeue` | `front` |
-| ------------- | --------- | --------- | ------- |
-| `ArrayQueue`  | O(1) 摊还 | O(1)      | O(1)    |
-| `LinkedQueue` | O(1)      | O(1)      | O(1)    |
-
-**Deque**
-
-|               | `push_front` | `push_back` | `pop_front` | `pop_back` |
-| ------------- | ------------ | ----------- | ----------- | ---------- |
-| `ArrayDeque`  | O(1) 摊还    | O(1) 摊还   | O(1)        | O(1)       |
-| `LinkedDeque` | O(1)         | O(1)        | O(1)        | O(1)       |
-
-**Heap**
-
-|               | `peek` | `push`        | `pop`         | `meld`        |
-| ------------- | ------ | ------------- | ------------- | ------------- |
-| `BinaryHeap`  | O(1)   | O(log N)      | O(log N)      | O(N log N)    |
-| `PairingHeap` | O(1)   | O(1) 摊还     | O(log N) 摊还 | O(1)          |
-| `SkewHeap`    | O(1)   | O(log N) 摊还 | O(log N) 摊还 | O(log N) 摊还 |
-
-**Tree**
-
-|                    | `find`        | `insert`      | `remove`      |
-| ------------------ | ------------- | ------------- | ------------- |
-| `BinarySearchTree` | O(log N) 平均 | O(log N) 平均 | O(log N) 平均 |
-| `AVLTree`          | O(log N)      | O(log N)      | O(log N)      |
-| `RedBlackTree`     | O(log N)      | O(log N)      | O(log N)      |
-| `SplayTree`        | O(log N) 摊还 | O(log N) 摊还 | O(log N) 摊还 |
-
-**Set**
-
-|           | `find`    | `insert`  | `remove`  |
-| --------- | --------- | --------- | --------- |
-| `HashSet` | O(1) 平均 | O(1) 平均 | O(1) 平均 |
-| `TreeSet` | O(log N)  | O(log N)  | O(log N)  |
-| `SkipListSet` | O(log N) 期望 | O(log N) 期望 | O(log N) 期望 |
-
-**Map**
-
-|           | `find`    | `insert`  | `remove`  | `operator[]` |
-| --------- | --------- | --------- | --------- | ------------ |
-| `HashMap` | O(1) 平均 | O(1) 平均 | O(1) 平均 | O(1) 平均    |
-| `TreeMap` | O(log N)  | O(log N)  | O(log N)  | O(log N)     |
-
-**Graph**
-
-|               | `link` / `unlink` | `distance` | DFS / BFS        | `dijkstra`       |
-| ------------- | ----------------- | ---------- | ---------------- | ---------------- |
-| `MatrixGraph` | O(1)              | O(1)       | O(V<sup>2</sup>) | O(V<sup>2</sup>) |
-| `ListGraph`   | O(V)              | O(V)       | O(V + E)         | O((V + E) log V) |
-
-**DisjointSet**
-
-|             | `find`  | `unite` | `is_connected` |
-| ----------- | ------- | ------- | -------------- |
-| `UnionFind` | O(α(N)) | O(α(N)) | O(α(N))        |
-
-说明：
-
-记号：`N` 表示输入数据规模，图论中 `V` 表示顶点数，`E` 表示边数。
-
-摊还：单次操作可能较慢（如触发了扩容），但多次操作的平均代价为该复杂度。
-
-平均：输入分布理想情况下的期望复杂度。比如，对散列表指哈希均匀分布；对 BST 指随机插入。
-
-链式实现的常数时间通常高于数组实现（指针间接访问、缓存不友好），同一复杂度的链式实际运行时间可能更长。
+各容器的时间复杂度、摊还/期望/平均口径见 [docs/conceptual-basis.md](./docs/conceptual-basis.md) 第 6 节。
 
 ## 2. 使用说明
 

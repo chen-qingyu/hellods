@@ -4,7 +4,7 @@ HelloDS 的设计参考。用来回答“一个数据结构在选什么、维持
 
 > 范围：单线程、原地可变的数据结构；不讨论并发、持久化、事务和外部一致性。
 > 性质：这是一套工作坐标，不是已经证明的最小/完备分类定理。
-> 口径：表格描述主结构；辅助结构记 `aux`；代价画像 `C` 不重复列出，见 [readme 的复杂度表](../readme.md)。
+> 口径：表格描述主结构；辅助结构记 `aux`；代价画像 `C` 见第 6 节。
 
 ## 1. 模型
 
@@ -119,7 +119,94 @@ HelloDS 的设计参考。用来回答“一个数据结构在选什么、维持
 
 `Matrix`、`Bucketed` 不再作为顶层 E：矩阵是带二维寻址的连续布局，槽/桶是寻址或组织细节；`Hybrid` 改为 `Composite`/`aux` 显式表达。
 
-## 6. HelloDS 映射（24 个实现）
+## 6. C：复杂度画像
+
+`C` 记录时间、空间、局部性与退化模式。这里记录时间复杂度；空间、局部性与退化模式留在具体实现和测试记录中。
+
+### List
+
+|                    | `operator[]`     | `append`  | `insert` | `remove` |
+| ------------------ | ---------------- | --------- | -------- | -------- |
+| `ArrayList`        | O(1)             | O(1) 摊还 | O(N)     | O(N)     |
+| `LinkedList`       | O(N)<sup>†</sup> | O(1)      | O(N)     | O(N)     |
+| `SinglyLinkedList` | O(N)             | O(1)      | O(N)     | O(N)     |
+
+<sup>†</sup> 带最近访问缓存：顺序访问摊还 O(1)，随机访问 O(N)
+
+### Stack
+
+|               | `push`    | `pop` | `top` |
+| ------------- | --------- | ----- | ----- |
+| `ArrayStack`  | O(1) 摊还 | O(1)  | O(1)  |
+| `LinkedStack` | O(1)      | O(1)  | O(1)  |
+
+### Queue
+
+|               | `enqueue` | `dequeue` | `front` |
+| ------------- | --------- | --------- | ------- |
+| `ArrayQueue`  | O(1) 摊还 | O(1)      | O(1)    |
+| `LinkedQueue` | O(1)      | O(1)      | O(1)    |
+
+### Deque
+
+|               | `push_front` | `push_back` | `pop_front` | `pop_back` |
+| ------------- | ------------ | ----------- | ----------- | ---------- |
+| `ArrayDeque`  | O(1) 摊还    | O(1) 摊还   | O(1)        | O(1)       |
+| `LinkedDeque` | O(1)         | O(1)        | O(1)        | O(1)       |
+
+### Heap
+
+|               | `peek` | `push`        | `pop`         | `meld`        |
+| ------------- | ------ | ------------- | ------------- | ------------- |
+| `BinaryHeap`  | O(1)   | O(log N)      | O(log N)      | O(N log N)    |
+| `PairingHeap` | O(1)   | O(1) 摊还     | O(log N) 摊还 | O(1)          |
+| `SkewHeap`    | O(1)   | O(log N) 摊还 | O(log N) 摊还 | O(log N) 摊还 |
+
+### Tree
+
+|                    | `find`        | `insert`      | `remove`      |
+| ------------------ | ------------- | ------------- | ------------- |
+| `BinarySearchTree` | O(log N) 平均 | O(log N) 平均 | O(log N) 平均 |
+| `AVLTree`          | O(log N)      | O(log N)      | O(log N)      |
+| `RedBlackTree`     | O(log N)      | O(log N)      | O(log N)      |
+| `SplayTree`        | O(log N) 摊还 | O(log N) 摊还 | O(log N) 摊还 |
+
+### Set
+
+|               | `find`        | `insert`      | `remove`      |
+| ------------- | ------------- | ------------- | ------------- |
+| `HashSet`     | O(1) 平均     | O(1) 平均     | O(1) 平均     |
+| `TreeSet`     | O(log N)      | O(log N)      | O(log N)      |
+| `SkipListSet` | O(log N) 期望 | O(log N) 期望 | O(log N) 期望 |
+
+### Map
+
+|           | `find`    | `insert`  | `remove`  | `operator[]` |
+| --------- | --------- | --------- | --------- | ------------ |
+| `HashMap` | O(1) 平均 | O(1) 平均 | O(1) 平均 | O(1) 平均    |
+| `TreeMap` | O(log N)  | O(log N)  | O(log N)  | O(log N)     |
+
+### Graph
+
+|               | `link` / `unlink` | `distance` | DFS / BFS        | `dijkstra`       |
+| ------------- | ----------------- | ---------- | ---------------- | ---------------- |
+| `MatrixGraph` | O(1)              | O(1)       | O(V<sup>2</sup>) | O(V<sup>2</sup>) |
+| `ListGraph`   | O(V)              | O(V)       | O(V + E)         | O((V + E) log V) |
+
+### DisjointSet
+
+|             | `find`  | `unite` | `is_connected` |
+| ----------- | ------- | ------- | -------------- |
+| `UnionFind` | O(α(N)) | O(α(N)) | O(α(N))        |
+
+### 说明
+
+- **记号**：`N` 表示输入数据规模，图论中 `V` 表示顶点数，`E` 表示边数。
+- **摊还**：单次操作可能较慢（如触发了扩容），但多次操作的平均代价为该复杂度。
+- **平均**：输入分布理想情况下的期望复杂度。比如，对散列表指哈希均匀分布；对 BST 指随机插入。
+- **链式实现**的常数时间通常高于数组实现（指针间接访问、缓存不友好），同一复杂度的链式实际运行时间可能更长。
+
+## 7. HelloDS 映射（24 个实现）
 
 缩写：`Seq=Sequence-order`，`Total=Total-order`，`Partial=Partial-order`，`Partition=Equivalence-partition`，`Key-eq=Key-equal`。`I` 是迭代器视图，`aux` 是辅助结构。
 
@@ -158,9 +245,9 @@ HelloDS 的设计参考。用来回答“一个数据结构在选什么、维持
 - **TreeSet/TreeMap 的默认实现是 RedBlackTree**；若更改模板参数，κ/W 应随底层树改变。
 - **AVL 与红黑树的 shape/policy 同属 `height-bound`/`rebalance`**；具体平衡规则不同，留在实现与 C 中，不继续细分 κ。
 - **ListGraph 的邻接边按内部顶点索引排序**，这是实现细节，不额外增加 Γ。
-- **C**：沿用 readme 中现有的复杂度表；本表不重复记录代价。
+- **C**：见第 6 节；本表不重复记录代价。
 
-## 7. 新结构如何填写
+## 8. 新结构如何填写
 
 1. 写清 `S` 和 `O`。`O` 中的主操作分别选什么已有元素？
 2. 用 Q 表写出最小选择集。插入位置、遍历、迭代器是否被误算进 Q？
@@ -169,7 +256,7 @@ HelloDS 的设计参考。用来回答“一个数据结构在选什么、维持
 5. 主结构 `E` 是什么？哪些是 `aux`？
 6. 代价 `C` 是否有可复现的测量或测试兜底？
 
-## 8. 扩展参考（未实现）
+## 9. 扩展参考（未实现）
 
 以下结构按同一口径初拟，用来检验坐标是否够用；接口一变，Q/κ 应跟着变。
 
@@ -184,7 +271,7 @@ HelloDS 的设计参考。用来回答“一个数据结构在选什么、维持
 | Quadtree | Region | Spatial-partition | Region | policy: spatial split | Linked(nodes) | |
 | Treap | Key-eq | Total | Comparison | policy: randomized-priority | Linked(nodes) | 公开极值/顺序导航时加 Extremal/Order |
 
-## 9. 开放问题
+## 10. 开放问题
 
 - 最小性与完备性尚未证明；Q、Γ、W、κ 的取值都是当前工作集，仍可能拆分或合并。
 - Q、Γ、W 不是自由组合；例如 `Order` 通常要求 `Total-order`，合法组合还需要更明确的约束表。
