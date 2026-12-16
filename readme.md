@@ -192,7 +192,26 @@ xmake run test
 
 如果你想要实用的容器库/类型库，可以看看我的另一个项目：[PyInCpp](https://github.com/chen-qingyu/pyincpp)。
 
-## 3. 开发历史
+## 3. 概念基与设计参考
+
+HelloDS 的 10 个模块按接口/实现族组织，不要求彼此正交；例如 Stack/Queue/Deque 是受限序列，TreeSet/TreeMap/HashSet 复用树或哈希 Map。各实现在这套概念基中的坐标（Q/Γ/Λ/E）和 24 个实现的完整映射见 [docs/conceptual-basis.md](./docs/conceptual-basis.md)。
+
+| 模块 | 主选择 Q | 保持关系 Γ | 定位 W | 存储 E |
+| --- | --- | --- | --- | --- |
+| List | Rank, Key-equal | Sequence-order | Address / Cursor | Contiguous / Linked |
+| Stack | End(back/top) | Sequence-order | Address | Contiguous / Linked |
+| Queue | End(front) | Sequence-order | Address | Contiguous(ring) / Linked |
+| Deque | End(front/back) | Sequence-order | Address | Contiguous(ring) / Linked |
+| Heap | Extremal | Partial-order | Heap | Contiguous / Linked |
+| Tree | Key-equal, Extremal | Total-order | Comparison | Linked |
+| Set | Key-equal | Flat / Total-order | Hash / Comparison / Skip | Contiguous(slots) / Linked |
+| Map | Key-equal | Flat / Total-order | Hash / Comparison | Contiguous(slots) / Linked |
+| Graph | Adjacency | Adjacency-relation | Address / Expansion | Contiguous(2D flat) / Contiguous(nested) |
+| DisjointSet | Representative | Equivalence-partition | Representative | Contiguous |
+
+表中 `/` 表示不同实现的取值；Q 只统计主操作对已有元素的选取，迭代器视图与代价不在此表。
+
+## 4. 开发历史
 
 这个项目始于 2019 年，当时自学数据结构边学边写的，用的 C 语言，当做练手项目。起源详情请见： https://zhuanlan.zhihu.com/p/92786307 。因为本科专业并不是计算机，所以当时没有学软件工程，写出来的代码只是能用，但是非常不优雅。后来接触到了面向对象思想和软件工程实践，我把整个项目推翻重写了好几次。2023年完成了第一版。
 

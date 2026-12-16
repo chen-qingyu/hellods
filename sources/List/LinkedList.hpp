@@ -226,7 +226,8 @@ public:
     /// @name Access
     /// @{
 
-    /// Return the reference to the element at the specified position in the list. list[index] for index in 0..size() will be O(1) on each access.
+    /// Return the reference to the element at the specified position in the list.
+    /// Sequential access is amortized O(1); random access is O(N).
     T& operator[](int index) override
     {
         detail::check_bounds(index, 0, size_);
